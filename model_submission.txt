@@ -1,0 +1,11 @@
+Submit your trained Machine Learning model for automated evaluation. Once uploaded, the platform will automatically load your model, run it against the hidden validation dataset, and evaluate its performance based on the predefined metrics for the selected problem statement. No source code or notebook is required during this submission stage.
+
+Before You Submit
+
+Make sure that:
+
+The uploaded file is in .pkl format.
+The model loads successfully.
+The model produces predictions without errors.
+The submission is completed before the deadline.
+Only 2 submissions will be allowed. Please ensure your final submission is made carefully within the allowed attempts.

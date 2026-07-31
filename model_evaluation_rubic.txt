@@ -1,0 +1,179 @@
+AI Model Evaluation Rubric
+(Endpoint-Based Evaluation)
+Total Score: 100 Marks
+Maximum Achievable Score by Difficulty Level
+Hard: If you choose a "Hard" problem, the maximum score you can achieve is 100.
+Medium: If you choose a "Medium" problem, the maximum score you can achieve is 95.
+Easy: If you choose an "Easy" problem, the maximum score you can achieve is 90.
+This evaluation framework is designed to be applicable across all AI/ML hackathon problems. Participants are evaluated based on the successful deployment of their trained model as an HTTP endpoint. The evaluation system automatically sends the official test dataset to the deployed endpoint, collects predictions, compares them with the official ground truth, and assigns scores.
+Only the Model Performance section varies depending on the problem type and difficulty level. All other evaluation criteria remain identical across every challenge.
+Section
+Points
+Model Performance
+30
+Model Submission (.pkl)
+10
+Endpoint Deployment & API
+20
+Exception Handling & Validation
+20
+Response Stability & Contract Compliance
+10
+Endpoint Accessibility
+10
+Total
+100
+
+
+
+
+Part A – Model Performance (30 Marks)
+The evaluation system measures how closely the model predictions match the official expected outputs. Each problem is assigned a difficulty level — Easy, Medium, or Hard — set by the problem owner. The difficulty level determines the maximum points a participant can earn in this section once their predictions match the required condition.
+Evaluation Process
+Load the official test dataset.
+Send each test sample to the participant's deployed HTTP endpoint.
+Collect the predicted output returned by the endpoint.
+Compare the predicted output with the official ground truth.
+Compute the performance score using the evaluation metric defined for that specific problem.
+Check whether the prediction matches the ground truth / threshold as required for the problem's difficulty level (Easy / Medium / Hard).
+Award the corresponding points for that difficulty level (Easy: 20, Medium: 25, Hard: 30) as the final Model Performance score.
+
+Difficulty Levels
+Each problem is assigned a difficulty level, which sets the maximum achievable points within the 30-mark Model Performance section. The endpoint's returned output (e.g. predicted value, accuracy, or other evaluation metric) is checked against the threshold defined for that problem. Full points for the level are awarded once the returned value matches or meets that threshold.
+Difficulty
+Match Condition
+Points Awarded
+Easy
+Returned output/accuracy value matches or meets the defined threshold
+20
+Medium
+Returned output/accuracy value matches or meets the defined threshold
+25
+Hard
+Returned output/accuracy value matches or meets the defined threshold
+30
+
+
+
+
+Part B – Model Submission (.pkl) (10 Marks)
+Participants must submit their trained .pkl model file. Submission alone is sufficient — the model file is not separately validated or loaded for this section.
+Criterion
+Points
+Valid .pkl model file submitted
+10
+Total
+10
+
+
+
+
+Part C – Endpoint Deployment & API (20 Marks)
+The deployed API must satisfy the required interface for automated evaluation.
+Criterion
+Points
+Endpoint is reachable and responds successfully
+10
+Correct request/response format according to the API specification
+5
+Response time is acceptable for automated evaluation
+5
+Total
+20
+
+
+
+
+Part D – Exception Handling & Validation (20 Marks)
+The deployed endpoint should handle invalid requests gracefully.
+Criterion
+Points
+Handles invalid or missing input without crashing
+5
+Returns meaningful HTTP error responses instead of server failures
+5
+Validates input format/types before running inference
+5
+Handles edge cases (empty payload, wrong datatype, out-of-range values) without failure
+5
+Total
+20
+
+
+
+
+Part E – Response Stability & Contract Compliance (10 Marks)
+The deployed endpoint should produce consistent and valid responses.
+Criterion
+Points
+Produces consistent predictions for repeated identical requests
+5
+Response schema, datatype, and output format comply with the required API contract
+5
+Total
+10
+
+
+
+
+Part F – Endpoint Accessibility (10 Marks)
+The endpoint must remain accessible throughout the evaluation process.
+Criterion
+Points
+Endpoint is publicly accessible and reachable during evaluation
+5
+Endpoint remains available throughout the evaluation without manual intervention
+5
+Total
+10
+
+
+
+
+Evaluation Workflow
+Participant uploads trained .pkl model
+              │
+              ▼
+Participant deploys model as HTTP endpoint
+              │
+              ▼
+Evaluator loads official test dataset
+              │
+              ▼
+For each test sample
+              │
+              ▼
+Send request to endpoint
+              │
+              ▼
+Receive predicted output
+              │
+              ▼
+Store prediction
+              │
+              ▼
+Compare prediction with ground truth
+              │
+              ▼
+Check match against difficulty-level condition (Easy / Medium / Hard)
+              │
+              ▼
+Award points based on difficulty level (20 / 25 / 30)
+              │
+              ▼
+Calculate Final Score
+
+
+Final Score Calculation
+Final Score
+
+= Model Performance
++ Model Submission
++ Endpoint Deployment & API
++ Exception Handling & Validation
++ Response Stability & Contract Compliance
++ Endpoint Accessibility
+
+= 30 + 10 + 20 + 20 + 10 + 10
+
+= 100 Marks

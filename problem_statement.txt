@@ -1,0 +1,234 @@
+HACKATHON PROBLEM STATEMENT
+Intelligent Credit Risk Assessment
+Financial Services  ·  Risk Modeling  ·  Tabular Machine Learning  ·  Difficulty: Medium
+1.  Overview
+Build a machine learning model that analyzes a credit-card customer’s profile and recent payment history and predicts whether the customer is likely to default on the next payment. Submit your trained model as model.pkl and deploy a secured inference API that loads the same model.
+Evaluation is performed by calling your API with inputFile. Your service must download the CSV from that URL, run inference on every row, and return predictions as CSV. The submitted .pkl is required for basic artifact verification (loadability). Participants do not submit an evaluation script.
+IMPORTANT:  Submissions that do not follow this specification cannot be scored, regardless of model accuracy.
+2.  Problem Statement
+A credit card issuer carries risk on every customer it extends credit to: some customers pay on time every month, while others fall behind or stop paying. Today that risk is often visible only after a missed payment, when options for managing the account have already narrowed and losses are harder to contain.
+The bank has customers with several months of billing and repayment history, but no scalable way to flag — ahead of the next billing cycle — who is at meaningfully higher risk of default. Manual review does not scale, and reacting only after delinquency means early intervention opportunities (limit changes, repayment plans, proactive outreach) are often already lost.
+The objective is to develop an automated risk system that takes a customer’s credit standing, demographics, and recent payment/billing activity and predicts the likelihood of default on the next payment — early enough for the issuer to act.
+2.1  Goals
+Automate next-payment default risk screening from customer credit and payment features
+Provide a confidence score and risk band, not just a binary label
+Handle class imbalance (defaults are the minority class)
+Package the solution as a reusable, API-driven service
+3.  Dataset Description
+Participants receive train.csv for model development and test.csv for inference. Use only the files distributed by the organizers. Final evaluation uses a held-out CSV that is not provided as labeled ground truth.
+3.1  Feature Columns
+Field
+Type
+Description
+LIMIT_BAL
+float
+Amount of given credit (NT dollar).
+SEX
+integer
+Gender (categorical code).
+EDUCATION
+integer
+Education level (categorical code).
+MARRIAGE
+integer
+Marital status (categorical code).
+AGE
+integer
+Age in years.
+PAY_0, PAY_2 … PAY_6
+integer
+Repayment status over recent months (−1 = pay duly, 1 = payment delay 1 month, …).
+BILL_AMT1 … BILL_AMT6
+float
+Bill statement amounts for recent months.
+PAY_AMT1 … PAY_AMT6
+float
+Previous payment amounts for recent months.
+default.payment.next.month
+integer (0/1)
+Training label only. 1 = will default, 0 = will not. Not present at inference.
+
+
+ID is present in the source table as a row identifier only — do not use it as a model feature.
+3.2  Data Quality Notes
+Classes are imbalanced — roughly ~78% non-default / ~22% default; do not “solve” the problem by always predicting non-default
+Categorical fields (SEX, EDUCATION, MARRIAGE) and ordinal repayment codes (PAY_*) must be handled deliberately inside your pipeline
+Feature engineering (e.g. utilization, late-payment counts, bill trends) is allowed if computed inside the saved artifact
+All preprocessing, engineered features, and decision thresholds must be embedded in model.pkl
+4.  Expected Input & Output
+This section describes, at a conceptual level, what your solution receives and what it must return. The exact technical contract is defined later in Section 7 (API Specification).
+4.1  Input
+A CSV file containing one row per customer and the feature columns listed in Section 3.1 (excluding the label)
+default.payment.next.month is never included in inference input
+ID must not be required by your inference pipeline
+4.2  Output
+For every input row, your solution must return all the inputFile column values along with:
+default.payment.next.month — boolean decision (1 = predicted default, 0 = predicted no default)
+TARGET BENCHMARK:  A solid classical-ML solution should clearly beat a naive majority-class baseline on F1 / ROC-AUC for the default class, not only overall accuracy. Expect roughly ~78% majority-class baseline accuracy — accuracy alone is not enough.
+5.  Solution Approach — Suggested Workflow
+The steps below outline a practical path from raw data to a compliant, deployed solution. Teams are free to adapt this workflow, provided the final submission still satisfies Sections 7–9.
+Step 1 — Explore & Understand the Data
+Profile train.csv: check the ~78/22 class split, distributions of LIMIT_BAL / AGE, and repayment-status patterns in PAY_*.
+Step 2 — Build a Preprocessing Pipeline
+Drop ID; encode or treat categorical/ordinal fields appropriately.
+Optionally engineer signals such as utilization, average bill, payment ratio, late-payment counts, or bill trend — inside the pipeline.
+Wrap all transforms and thresholds into a single object that ships as part of model.pkl.
+Step 3 — Train & Validate the Model
+Start with a classical baseline (logistic regression) and iterate toward stronger ensembles (random forest, gradient boosting / XGBoost / CatBoost).
+Address class imbalance (class weights, resampling such as SMOTE, or threshold tuning) and validate with stratified splits.
+Track accuracy, precision, recall, F1 (especially for the default class), and ROC-AUC — the same metrics used for official scoring.
+Step 4 — Package the Model Artifact
+Serialize the complete pipeline (preprocessing + model + threshold logic) as model.pkl using joblib or an equivalent.
+Confirm the file loads cleanly in a fresh environment before deployment.
+Step 5 — Build & Deploy the Inference API
+Implement the contract in Section 7 (FastAPI, Flask, or any standard serving framework).
+Ensure the API downloads the CSV from inputFile, scores every row in order, and returns the exact response schema.
+Step 6 — Test for Robustness
+Validate against edge cases: single-row files, extreme LIMIT_BAL / bill amounts, and unusual PAY_* codes.
+Step 7 — Submit
+Finalize model.pkl, the wrapper source (if needed), the public API endpoint URL, and submission notes as specified in Section 8.
+Suggested Models & Tools
+Any of the following are appropriate for this task. Pick one and iterate rather than trying all of them.
+Model
+When to use it
+Logistic Regression
+Fast, interpretable baseline — good starting point to validate the pipeline.
+Random Forest
+Strong general-purpose choice for mixed numeric / coded categorical features.
+Gradient Boosting (XGBoost / LightGBM / CatBoost)
+Typically the best accuracy/F1 on this kind of tabular credit data if time allows tuning.
+Imbalance techniques
+Class weights, SMOTE, or threshold search — needed because defaults are the minority class.
+
+
+Recommended libraries: pandas and numpy for data handling; scikit-learn for pipelines and metrics; joblib for saving model.pkl; FastAPI or Flask for the inference API. xgboost, lightgbm, catboost, and imbalanced-learn are optional.
+6.  Model Artifact Requirements
+REQUIRED FILE:  Submit a single model.pkl file containing the complete trained model and preprocessing pipeline. Organizers will load this file for basic smoke-testing. No participant evaluation script is required.
+Inference must accept the Section 3.1 feature columns (without ID / label) and return default_predicted, probability, and risk_level semantics via the API
+If a custom class is required to unpickle, include the corresponding .py source
+7.  API Specification
+Your API will receive POST requests with inputFile. The service must download the CSV from that URL over HTTP(S), process every row in order, and return predictions.
+7.1  Request
+Headers:
+Headers:
+{  "Content-Type": "application/json"}
+Request Body:
+{
+  "inputFile": "https://s3.amazonaws.com/bucket/credit_risk.csv"
+}
+Field
+Type
+Required
+Description
+inputFile
+string (URL)
+Yes
+Publicly accessible HTTP(S) URL of the input CSV file (e.g., an Amazon S3 object URL). The API downloads the file from the provided URL for inference; the CSV is not uploaded as part of the request.
+
+
+Curl Request:
+curl -X POST \
+  -H "Content-Type: application/json" \
+  -d '{"inputFile": "https://s3.amazonaws.com/bucket/credit_risk..csv"}' \
+  https://localhoat/predict
+
+
+Input CSV schema (file located at inputFile)
+The downloaded file must contain the customer feature columns below (no default.payment.next.month label). Header names are required; column order may vary. Do not require ID.
+Field (column)
+Sample Row 1
+Sample Row 2
+LIMIT_BAL
+20000
+120000
+SEX
+2
+2
+EDUCATION
+2
+2
+MARRIAGE
+1
+2
+AGE
+24
+26
+PAY_0
+2
+-1
+PAY_2
+2
+2
+BILL_AMT1
+3913
+2682
+PAY_AMT1
+0
+0
+…
+…
+…
+
+
+Example note: your API must return one prediction per input row, including single-row requests.
+7.2  Response
+Response Body:
+{
+  "data": {
+    "outputFile": "https://example.com/path/to/credit_risk.csv",
+    "timestamp": "20260728_175318"
+  },
+  "message": "Predictions generated successfully",
+  "status": "success"
+}
+Output CSV File Fields:
+The output CSV includes all input fields from the request, plus the model default.payment.next.month for each row.
+Field
+Type
+Description
+LIMIT_BAL
+float
+Amount of given credit (NT dollar).
+SEX
+integer
+Gender (categorical code).
+EDUCATION
+integer
+Education level (categorical code).
+MARRIAGE
+integer
+Marital status (categorical code).
+AGE
+integer
+Age in years.
+PAY_0, PAY_2 … PAY_6
+integer
+Repayment status over recent months (−1 = pay duly, 1 = payment delay 1 month, …).
+BILL_AMT1 … BILL_AMT6
+float
+Bill statement amounts for recent months.
+PAY_AMT1 … PAY_AMT6
+float
+Previous payment amounts for recent months.
+default.payment.next.month
+integer (0/1)
+Training label only. 1 = will default, 0 = will not. Not present at inference.
+
+
+How to find ground truth (default.payment.next.month): Ground truth is the labeled default.payment.next.month column in the organizer-provided CSV. Use 1 = will default and 0 = will not default. The inference input CSV does not include this column — your model predicts it from the customer credit and payment features only (LIMIT_BAL, SEX, EDUCATION, MARRIAGE, AGE, PAY_*, BILL_AMT*, PAY_AMT*; do not use ID as a feature). To measure accuracy, compare each predicted default.payment.next.month to the corresponding ground-truth label in the same row order. A solid classical-ML solution should clearly beat the majority-class (non-default) baseline on F1 / ROC-AUC for the default class — overall accuracy alone is not enough.
+7.3  Response Rules
+One output row per input row, preserving order
+Output data-row count must equal input data-row count
+Do not invert label or probability semantics
+8.  Submission Requirements
+model.pkl — trained model artifact loaded by the API (used for smoke-testing)
+API endpoint URL — publicly reachable service implementing Section 7
+Submission notes — library versions, non-default decision threshold, optional review confidence cutoff
+9.  Evaluation Criteria
+9.1  Primary Scoring — API Evaluation
+Reachability — POST with a valid inputFile must succeed
+Format validation — response must match Section 7.2
+Robustness — failures on single-row files, extreme feature values, or missing optional engineered fields may reduce score
+9.2  Model File Check
+Load the submitted model.pkl and confirm it opens successfully
+NOTE:  Official leaderboard metrics are computed from the API evaluation. The .pkl is used only for basic model-file testing .

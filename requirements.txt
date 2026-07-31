@@ -1,0 +1,19 @@
+# Runtime dependencies for the inference API (Python 3.11).
+# Pinned exactly to the versions the model.pkl artifact was built with — a pickle
+# carrying a LightGBM booster is sensitive to major-version drift on unpickle.
+pandas==3.0.5
+numpy==2.4.6
+scipy==1.17.1
+scikit-learn==1.9.0
+lightgbm==4.7.0
+joblib==1.5.3
+fastapi==0.141.1
+uvicorn[standard]==0.52.0
+requests==2.34.2
+pydantic==2.13.4
+python-dotenv==1.2.2
+
+# Training/EDA only — not needed to serve the API.
+# xgboost==3.2.0
+# matplotlib==3.11.1
+# seaborn==0.13.2

@@ -1,0 +1,23 @@
+{
+  "model": "lightgbm",
+  "trained_on": "train.csv",
+  "n_train_rows": 18000,
+  "n_features": 70,
+  "threshold_rule": "max default-class F1 s.t. accuracy >= majority baseline",
+  "baseline_accuracy": 0.7781666666666667,
+  "oof_metrics": {
+    "roc_auc": 0.7864142326890291,
+    "f1_default": 0.5491314493129376,
+    "precision_default": 0.569201827465735,
+    "recall_default": 0.5304282494365139,
+    "accuracy": 0.8067777777777778
+  },
+  "seed": 42,
+  "holdout_metrics": {
+    "roc_auc": 0.786694257502548,
+    "f1_default": 0.5292233787029623,
+    "precision_default": 0.5449299258037923,
+    "recall_default": 0.514396887159533,
+    "accuracy": 0.804
+  }
+}

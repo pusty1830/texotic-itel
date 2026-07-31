@@ -1,0 +1,50 @@
+[Unit]
+Description=Intelligent Credit Risk Assessment API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/credit-risk
+
+# PUBLIC_BASE_URL must be the HTTPS origin the evaluator reaches, because it is
+# what gets embedded in the outputFile link. Get this wrong and the response
+# points at an unreachable host even though scoring succeeded.
+Environment="PUBLIC_BASE_URL=https://your-domain.example.com"
+Environment="MODEL_PATH=/opt/credit-risk/model.pkl"
+Environment="OUTPUT_DIR=/opt/credit-risk/outputs"
+Environment="OUTPUT_RETENTION_HOURS=72"
+Environment="DOWNLOAD_TIMEOUT=60"
+# Leave SSRF protection on in production: without it the endpoint will happily
+# fetch http://169.254.169.254/ and hand back this instance's IAM credentials.
+Environment="ALLOW_PRIVATE_URLS=0"
+Environment="PYTHONUNBUFFERED=1"
+
+ExecStart=/opt/credit-risk/.venv/bin/uvicorn src.api.main:app \
+    --host 127.0.0.1 \
+    --port 8000 \
+    --workers 2 \
+    --proxy-headers \
+    --forwarded-allow-ips='127.0.0.1' \
+    --timeout-keep-alive 75
+
+# Keep the endpoint up unattended for the whole evaluation window (10 marks).
+Restart=always
+RestartSec=3
+StartLimitBurst=0
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/opt/credit-risk/outputs
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=credit-risk-api
+
+[Install]
+WantedBy=multi-user.target

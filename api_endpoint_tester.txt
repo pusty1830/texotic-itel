@@ -1,0 +1,24 @@
+This endpoint tester allows participants to validate their ML inference API before final evaluation. Participants can test request handling, CSV input processing, prediction logic, and response structure by sending a sample input file to their deployed API endpoint.
+
+Example Request (cURL)
+
+curl -X POST \
+  -H "Content-Type: application/json" \
+  -d '{"inputFile": "https://s3.amazonaws.com/bucket/input.csv"}' \
+  https://your-api-endpoint.com/predict
+How to Use the Endpoint Tester
+
+Steps:
+
+Select a problem from the dropdown
+Enter your deployed API endpoint URL
+Click Test Endpoint to send the sample input file
+Verify the response contains the expected prediction Input file format
+What This Tests:
+
+API request parsing and validation
+Ability to download and process input CSV / TXT / JSON files
+Correct prediction output format
+Handling of missing values and edge cases
+API stability and response behavior
+Note: This tester is for validation purposes only. The final evaluation will use a separate automated system with official test datasets.
