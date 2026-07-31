@@ -1,0 +1,47 @@
+Intelligent Credit Risk Assessment
+
+1/2 Enrolled
+
+Enrolled
+
+Problem Description
+
+A credit card issuer carries risk on every customer it extends credit to: some customers pay on time every month, while others fall behind or stop paying. Today that risk is often visible only after a missed payment, when options for managing the account have already narrowed and losses are harder to contain. The bank has customers with several months of billing and repayment history, but no scalable way to flag — ahead of the next billing cycle — who is at meaningfully higher risk of default. Manual review does not scale, and reacting only after delinquency means early intervention opportunities are often already lost. There is a need for an AI-powered solution that can analyze a customer's credit profile and recent payment behavior and automatically predict the likelihood of default on the next payment — enabling earlier outreach, more consistent risk assessment, and better prioritization of high-risk accounts.
+
+Difficulty
+
+Medium
+
+Expected Input
+
+A curated training dataset (train.csv) will be provided during the hackathon. Each record is one customer with credit and payment-history features such as: LIMIT_BAL, SEX, EDUCATION, MARRIAGE, AGE, PAY_0 / PAY_2–PAY_6, BILL_AMT1–BILL_AMT6, and PAY_AMT1–PAY_AMT6. The training label is default.payment.next.month (1 = will default, 0 = will not); this label is not present at inference time.
+Do not use ID as a model input feature. ID is only a row identifier.
+Classes are imbalanced (roughly ~78% non-default / ~22% default). Solutions must handle this directly rather than defaulting to "predict everyone pays."
+A test.csv will also be provided in the same feature-column format, so participants can validate their trained model locally before submission.
+At inference time, input arrives as a CSV file reachable via a inputFile, in the same feature-column format (no label). Participants develop an AI/ML solution that processes these fields to predict default risk. Final evaluation is run against a separate held-out CSV, distinct from test.csv (without default.payment.next.month column), that is not shared with participants.
+Any feature engineering (e.g. utilization, late-payment counts, bill trends) must be computed inside the saved pipeline from the raw columns provided.
+Expected Outcome
+
+Automatically classify each customer as likely to default or not default on the next payment based on their credit and payment profile.
+Generate default predictions with a confidence score.
+Support faster, more consistent early-warning credit risk screening for issuers and risk teams.
+Enable proactive intervention before missed payments escalate into serious delinquency.
+Preserve row order: one prediction per input row, including single-row and multi-row CSV files.
+Deliverables — Model File & API
+
+model.pkl — a single artifact containing the complete trained model and preprocessing pipeline (encoding, scaling, engineered features, decision threshold), so it loads and runs standalone. This file is used to smoke-test that the model is valid and loadable. Participants do not submit an evaluation script.
+Inference API — a publicly reachable endpoint that:
+Accepts a POST request with a JSON body: { "inputFile": "" }
+Downloads the CSV, runs the loaded model on every row (in order), and returns a CSV url response with one row per input row including all the inputFile column values along with default.payment.next.month (0–1)
+The API is the primary basis for scoring the .pkl file is checked separately just to confirm it loads correctly.
+Dataset
+
+Use the datasets linked below for model development and evaluation.
+
+Training Dataset: Download train.csv
+Test Dataset: Download test.csv
+Reference Link
+
+View Reference Document
+
+Problem Selected Successfully!
