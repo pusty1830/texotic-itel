@@ -146,13 +146,20 @@ def fetch_output(resp: requests.Response) -> pd.DataFrame:
 
 
 def valid_envelope(body: dict) -> bool:
+    """Strict §7.2 conformance: exactly these keys, exactly this message.
+
+    The spec warns that submissions not following it "cannot be scored, regardless of
+    model accuracy", so extra keys are treated as failures rather than harmless additions.
+    """
     return (
         isinstance(body, dict)
-        and body.get("status") == "success"
-        and isinstance(body.get("message"), str)
-        and isinstance(body.get("data"), dict)
-        and isinstance(body["data"].get("outputFile"), str)
-        and isinstance(body["data"].get("timestamp"), str)
+        and set(body.keys()) == {"data", "message", "status"}
+        and body["status"] == "success"
+        and body["message"] == "Predictions generated successfully"
+        and isinstance(body["data"], dict)
+        and set(body["data"].keys()) == {"outputFile", "timestamp"}
+        and isinstance(body["data"]["outputFile"], str)
+        and isinstance(body["data"]["timestamp"], str)
     )
 
 
@@ -325,6 +332,26 @@ def test_stability(base: str) -> None:
     dtypes = frames[0].dtypes
     check(f"'{TARGET}' is an integer dtype", str(dtypes[TARGET]).startswith("int"), str(dtypes[TARGET]))
     check("probability is a float dtype", str(dtypes["probability"]).startswith("float"))
+
+    # Byte-for-byte §7.2 conformance, including on a partial-column input, which
+    # previously appended a warning to `message` and broke the exact-match contract.
+    r = post_predict(f"{base}/missing_cols.csv")
+    body = r.json()
+    check(
+        "§7.2: top level is exactly {data, message, status}",
+        set(body.keys()) == {"data", "message", "status"},
+        str(sorted(body.keys())),
+    )
+    check(
+        "§7.2: data is exactly {outputFile, timestamp}",
+        set(body["data"].keys()) == {"outputFile", "timestamp"},
+        str(sorted(body["data"].keys())),
+    )
+    check(
+        "§7.2: message matches the spec string even on partial input",
+        body["message"] == "Predictions generated successfully",
+        repr(body["message"]),
+    )
 
 
 def test_security() -> None:

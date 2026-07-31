@@ -132,13 +132,16 @@ curl -X POST https://your-domain/predict \
 {
   "data": {
     "outputFile": "https://your-domain/files/predictions_20260731_120533_a1b2c3d4.csv",
-    "timestamp": "20260731_120533",
-    "rowCount": 6000
+    "timestamp": "20260731_120533"
   },
   "message": "Predictions generated successfully",
   "status": "success"
 }
 ```
+
+The success body is exactly the §7.2 schema — those four keys, that message string, no
+extras. Diagnostics (row counts, timings, missing-column warnings) go to the server log
+instead, since §9.1 validates the response format literally.
 
 Also: `GET /files/{name}` (the generated CSV), `GET /health`, `GET /docs`.
 

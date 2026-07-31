@@ -30,9 +30,15 @@ class PredictRequest(BaseModel):
 
 
 class PredictData(BaseModel):
+    """§7.2 defines exactly these two keys — do not add more.
+
+    The spec opens with "Submissions that do not follow this specification cannot be
+    scored", and §9.1 scores format validation against §7.2 literally. Anything extra
+    (row counts, timings, warnings) goes to the server log, never into the response.
+    """
+
     outputFile: str
     timestamp: str
-    rowCount: int | None = None
 
 
 class PredictResponse(BaseModel):

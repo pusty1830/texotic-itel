@@ -145,28 +145,28 @@ def predict(payload: PredictRequest, request: Request) -> JSONResponse:
     scored = score_dataframe(df)  # zero-row input yields a header-only output
     filename, timestamp = write_output(scored)
 
-    message = "Predictions generated successfully"
     if missing:
-        # Still a success — the artifact tolerates NaN — but say so explicitly.
-        message += (
-            f" (warning: {len(missing)} feature column(s) absent from inputFile and "
-            f"treated as missing: {', '.join(missing[:8])}"
-            + (" …" if len(missing) > 8 else "")
-            + ")"
+        # Still a success — the artifact tolerates NaN. Recorded here rather than in
+        # the response, which must match §7.2 byte for byte.
+        log.warning(
+            "%d feature column(s) absent from inputFile, treated as missing: %s",
+            len(missing),
+            ", ".join(missing),
         )
 
     elapsed = time.time() - t0
     log.info("scored %d rows in %.2fs -> %s", len(scored), elapsed, filename)
 
+    # Response body is exactly the §7.2 schema: data.outputFile, data.timestamp,
+    # message, status. Nothing else.
     return JSONResponse(
         status_code=status.HTTP_200_OK,
         content={
             "data": {
                 "outputFile": f"{_base_url(request)}/files/{filename}",
                 "timestamp": timestamp,
-                "rowCount": int(len(scored)),
             },
-            "message": message,
+            "message": "Predictions generated successfully",
             "status": "success",
         },
     )
